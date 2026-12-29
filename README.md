@@ -1,6 +1,6 @@
 # Linkloom 3.0
 
-[Open the campaign builder](https://hisaankirmani-dev.github.io/Linkloom/) · [Report a problem](https://github.com/hisaankirmani-dev/Linkloom/issues)
+[Open the campaign builder](https://hisaankirmani-dev.github.io/Linkloom/) · [Report or track a problem](https://hisaankirmani-dev.github.io/Linkloom/support.html) · [Support guide](SUPPORT.md)
 
 Linkloom adds UTM tags to web addresses so you can compare traffic from different campaigns in your analytics platform. Build one link or tag up to 100 destinations at once. Download a QR code for print or export a CSV for your team.
 

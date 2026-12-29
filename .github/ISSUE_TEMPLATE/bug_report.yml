@@ -1,0 +1,74 @@
+name: Report a Linkloom error
+description: Tell the maintainer what went wrong and track the fix here.
+title: "[Bug] "
+labels: ["bug"]
+assignees: ["hisaankirmani-dev"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Use example.com and fictional campaign names. Remove private data from screenshots. Never include passwords, tokens, customer information or original CSV files.
+        [Search existing reports](https://github.com/hisaankirmani-dev/Linkloom/issues?q=is%3Aissue+label%3Abug) first. After submitting, save the issue number and check the conversation for questions and updates.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected feature
+      options:
+        - Single link or presets
+        - Bulk links or CSV
+        - Health checker, comparison or cleaner
+        - QR code or download
+        - Templates or history
+        - Layout or accessibility
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How does this affect you?
+      options:
+        - I cannot finish my task
+        - I can continue with a workaround
+        - Minor inconvenience
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What went wrong?
+      description: Include any error message after removing private details.
+      placeholder: The QR download button did not save an image.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |
+        1. Choose Try an example.
+        2. Open QR code.
+        3. Select Download PNG.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: A PNG file in my Downloads folder.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser
+      placeholder: iPhone, Safari, live website
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I have removed personal details and confidential campaign data.
+          required: true

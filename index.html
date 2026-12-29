@@ -67,7 +67,7 @@ code{overflow-wrap:anywhere;white-space:pre-wrap;font:14px/1.7 ui-monospace,mono
 #sample i{font-style:normal;color:#b6cec8}
 #count{font-size:13px}
 #problem{color:var(--error);font-weight:600}
-#problem:empty,#message:empty{display:none}
+#problem:empty + .errorHelp,#problem:empty,#message:empty{display:none}
 #message{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:12px;z-index:3;width:max-content;max-width:90%}
 article{padding:20px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 article:last-child{padding-bottom:0}
@@ -112,7 +112,7 @@ input[type=file]{max-width:100%}
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#103f37"/><g stroke="#ccfa81" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M16 17l6-6a6 6 0 0 1 8 8l-6 6M24 23l-6 6a6 6 0 0 1-8-8l6-6M15 25l10-10"/></g></svg>Linkloom</div>
 <nav aria-label="Workspace"><button id="single" aria-pressed="true">Single link</button><button id="bulk" aria-pressed="false">Bulk links</button><button id="inspectTab" aria-pressed="false">Check &amp; clean</button><button id="historyTab" aria-pressed="false">History</button></nav>
-<button id="theme">Dark mode</button>
+<div class="actions"><a class="plain" href="support.html">Help</a><button id="theme">Dark mode</button></div>
 </header>
 <main>
 <div class="intro"><div class="eyebrow">CAMPAIGN STUDIO &nbsp; / &nbsp; 03</div><h1 id="title">Build UTM campaign links</h1><p id="subtitle">See which posts drive visits by tagging your links for analytics.</p></div>
@@ -148,7 +148,7 @@ input[type=file]{max-width:100%}
 <details id="templatePanel" class="guide"><summary>Campaign templates</summary><p>Save the destination and all five tags on this browser. Loading replaces the current form.</p>
 <label>Template name<input id="templateName" maxlength="40" placeholder="Friday newsletter"></label>
 <button type="button" id="saveTemplate">Save campaign</button><div id="templates"></div></details>
-<p role="alert" id="problem"></p>
+<p role="alert" id="problem"></p><a class="errorHelp" href="support.html" target="_blank" rel="noopener noreferrer">Still stuck? Report this error ↗</a>
 <div class="actions"><button class="primary" id="build">Build link →</button><button type="reset">Clear</button></div>
 </form>
 <aside class="stack">
@@ -171,7 +171,7 @@ input[type=file]{max-width:100%}
 <details><summary>Where do I see clicks?</summary><p>Open the analytics platform installed on your destination website. Linkloom builds links and checks naming. It never records visits to your destination.</p></details>
 <details><summary>What stays on my device?</summary><p>Your theme, recent links, templates and presets stay in browser storage. Clear history removes recent links. Delete templates and presets separately. Never include private data in a URL.</p></details>
 </section></main>
-<footer><span>Linkloom 3.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="https://github.com/hisaankirmani-dev/Linkloom/issues">Report an issue</a></div></footer>
+<footer><span>Linkloom 3.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="support.html">Report or track an issue</a></div></footer>
 <div role="status" id="message"></div>
 <!-- QRCode for JavaScript, copyright (c) 2009 Kazuhiko Arase. Bundled for browsers from qrcode-terminal's vendored Node adaptation.
 Copyright (c) 2009 Kazuhiko Arase

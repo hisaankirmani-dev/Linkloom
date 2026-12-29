@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report and track an issue | Linkloom Support</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f4;--card:white;--ink:#123f36;--sub:#48645d;--line:#d8e1de;--tip:#ecf6eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1918;--card:#142623;--ink:#eff7f4;--sub:#bed2cb;--line:#34504a;--tip:#1e4036}}
+*{box-sizing:border-box}
+body{margin:auto;width:min(92%,920px);font:16px/1.55 system-ui;background:var(--bg);color:var(--ink)}
+header,form,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;text-decoration:none;letter-spacing:-1px}
+a{color:inherit;font-weight:650;text-underline-offset:4px}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-.055em;margin:36px 0 12px}
+h2{letter-spacing:-.03em;margin:0;font-size:22px}
+p,li{color:var(--sub)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin:24px 0}
+section{padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.tip{padding:15px;border-radius:12px;background:var(--tip);font-size:15px;color:var(--ink)}
+.btn,button,input{display:inline-block;padding:12px 16px;border-radius:10px;font:inherit;border:1px solid var(--line)}
+.btn,button{font-weight:680;cursor:pointer;text-decoration:none;background:#ccfa81;color:#103f37}
+input{min-width:0;width:110px;flex:1;background:var(--bg);color:var(--ink)}
+label{width:100%;font-weight:650}
+:focus-visible{outline:3px solid #339b7e;outline-offset:3px}
+footer{margin:24px 0 48px}
+</style></head>
+<body>
+<header><a class="brand" href="./"><img src="favicon.svg" width="36" height="36" alt="">Linkloom</a><a href="./">Back to builder</a></header>
+<main><h1>How can we help?</h1>
+<p>Report a problem or follow a fix with the Linkloom maintainer, <a href="https://github.com/hisaankirmani-dev">@hisaankirmani-dev</a>.</p>
+<p class="tip"><strong>Reports are public.</strong> Use example.com and made-up campaign names. Keep passwords, private links, customer data and original CSV files out of reports and screenshots.</p>
+<div class="grid">
+<section><h2>Report an error</h2>
+<p><a href="https://github.com/hisaankirmani-dev/Linkloom/issues?q=is%3Aissue+label%3Abug">Search reports</a> first. If someone has reported the same problem, add your details there.</p>
+<p>Sign in to GitHub, describe what happened and submit the form. Save the issue number GitHub gives you.</p>
+<a class="btn" href="https://github.com/hisaankirmani-dev/Linkloom/issues/new?template=bug_report.yml">Report on GitHub ↗</a></section>
+<section><h2>Track a report</h2><p>Open the conversation to check its status, answer questions or confirm a fix.</p>
+<form id="lookup" hidden><label for="number">Issue number</label><input id="number" type="text" pattern="#?[1-9][0-9]{0,9}" title="Enter a positive issue number, for example 12 or #12" placeholder="#12" required><button>View issue →</button></form>
+<p><a href="https://github.com/hisaankirmani-dev/Linkloom/issues?q=is%3Aissue+author%3A%40me">My reports</a> · <a href="https://github.com/hisaankirmani-dev/Linkloom/issues">Open issues</a></p>
+</section></div>
+<section><h2>What happens next?</h2>
+<ol><li>GitHub assigns reports from the bug form to the maintainer.</li>
+<li>The maintainer reviews the steps and may ask you for more details in the same thread. Use Subscribe on GitHub to follow updates.</li>
+<li>When the issue closes, check the closing comment or linked fix. If it still happens, reply with your browser and the steps you tried.</li></ol>
+<a href="https://github.com/hisaankirmani-dev/Linkloom/issues?q=is%3Aissue+is%3Aclosed">View closed reports</a></section></main>
+<footer>Have an idea? <a href="https://github.com/hisaankirmani-dev/Linkloom/issues/new?template=feature_request.md">Suggest a feature</a></footer>
+<script>
+const lookup=document.getElementById('lookup');
+lookup.hidden=false;
+lookup.onsubmit=event=>{
+  event.preventDefault();
+  const id=document.getElementById('number').value.replace(/^#/,'');
+  if(/^[1-9][0-9]{0,9}$/.test(id))location.assign('https://github.com/hisaankirmani-dev/Linkloom/issues/'+id);
+};
+</script>
+</body></html>
