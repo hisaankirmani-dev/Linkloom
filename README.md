@@ -21,6 +21,16 @@ Linkloom adds UTM tags to web addresses so you can compare traffic from differen
 
 Presets fill source and medium. Edit them to match your team's naming conventions. The Google Ads preset is for manual tagging. Check your existing ad tagging setup before using it.
 
+## More workflows
+
+For per-row tags, choose **Bulk links**, download the CSV template, fill it in, and select the file before choosing **Build from CSV**. Each row can have its own destination and UTM values.
+
+In **History**, search by campaign or source and choose **Edit / reuse** to load a saved link. Export and clear apply to all history.
+
+To reuse a channel, fill in Source and Medium, open **Custom channel presets**, name it and save it. Custom presets are stored in this browser and can be removed there.
+
+Linkloom also highlights potential UTM naming inconsistencies for review before sharing.
+
 ## Privacy and limits
 
 - Linkloom runs locally in your browser without external scripts or tracking. Your destination needs analytics to report visits. Hosting providers may log page requests.
