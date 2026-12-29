@@ -26,6 +26,13 @@ nav button,.plain{border-color:transparent;background:transparent;color:var(--su
 h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.05em;line-height:1.12;margin:8px 0 10px}
 h2{font-size:20px;letter-spacing:-.03em}h3{font-size:16px}
 p,small,footer{color:var(--sub)}small,footer{font-size:13px}
+	.guide{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px}
+	.guide summary{cursor:pointer;color:var(--deep);font-size:14px;font-weight:650}
+	.guide[open] summary{margin-bottom:10px}
+	.guide p{margin:0 0 10px;font-size:13px}
+	.guide dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:13px}
+	.guide dt{font-weight:650}
+	.guide dd{margin:0;color:var(--sub)}
 .intro{padding:36px 0 26px}
 .eyebrow{font-size:11px;font-weight:750;letter-spacing:.15em;color:var(--deep)}
 .layout{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
@@ -80,6 +87,17 @@ a{color:var(--deep)}
 <label id="one">Destination URL<input id="destination" type="url" required placeholder="https://example.com/shop"></label>
 <label hidden id="many">Destination URLs<textarea id="destinations" rows="5" disabled placeholder="https://example.com/shop&#10;https://example.com/offers"></textarea><small>One URL per line, up to 100. All links share the tags below.</small></label>
 <div><strong>Channel presets</strong><div id="presets"></div><small>Choosing a channel fills in source and medium. You can edit both.</small></div>
+<details class="guide">
+	<summary>What do these campaign fields mean?</summary>
+<p>These tags label visits in your analytics tool; they do not track clicks by themselves.</p>
+<dl>
+	<dt>Source</dt><dd>Where visitors came from, e.g. instagram.</dd>
+<dt>Medium</dt><dd>The marketing channel, e.g. social.</dd>
+<dt>Campaign</dt><dd>The shared promotion name, e.g. winter_collection.</dd>
+<dt>Content</dt><dd>Optional: distinguish posts or ads, e.g. reel_a.</dd>
+<dt>Term</dt><dd>Optional: a paid search keyword, e.g. walnut_carving.</dd>
+</dl>
+</details>
 <div class="pair"><label>Source<input id="source" required placeholder="instagram"></label><label>Medium<input id="medium" required placeholder="social"></label></div>
 <label>Campaign name<input id="campaign" required placeholder="winter_collection"><small>Use the same spelling and case across related posts.</small></label>
 <div class="pair"><label>Content <span>Optional</span><input id="content" placeholder="reel_a"></label><label>Term <span>Optional</span><input id="term" placeholder="walnut_carving"></label></div>
