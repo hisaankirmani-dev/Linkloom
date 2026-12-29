@@ -86,7 +86,7 @@ a{color:var(--deep)}
 <div class="row"><h2>Campaign details</h2><button class="plain" type="button" id="example">Try an example ↗</button></div>
 <label id="one">Destination URL<input id="destination" type="url" required placeholder="https://example.com/shop"></label>
 <label hidden id="many">Destination URLs<textarea id="destinations" rows="5" disabled placeholder="https://example.com/shop&#10;https://example.com/offers"></textarea><small>One URL per line, up to 100. All links share the tags below.</small></label>
-<div><strong>Channel presets</strong><div id="presets"></div><small>Choosing a channel fills in source and medium. You can edit both.</small></div>
+<div id="csvImport" hidden><label>CSV file<input id="csvFile" type="file" accept=".csv,text/csv"></label><small>Headers: destination_url (or campaign_url), utm_source, utm_medium, utm_campaign; optional utm_content and utm_term. Up to 100 rows, 1 MB. Processed only in this browser.</small><button type="button" id="csvBuild">Build from CSV</button><p id="csvProblem" role="status"></p></div><div><strong>Channel presets</strong><div id="presets"></div><small>Choosing a channel fills in source and medium. You can edit both.</small></div>
 <details class="guide">
 	<summary>What do these campaign fields mean?</summary>
 <p>These tags label visits in your analytics tool; they do not track clicks by themselves.</p>
@@ -1691,7 +1691,7 @@ function raw(){return mode==='bulk'?$('destinations').value:$('destination').val
 function node(type,text){
   const element=document.createElement(type);element.textContent=text;return element;
 }
-function preview(){
+function preview(){checkNames();
   $('results').hidden=true;$('items').replaceChildren();built=[];
   $('problem').textContent='';
   const t=tags(),line=raw().split(/\r?\n/).find(l=>l.trim());
@@ -1722,7 +1722,7 @@ function switchTo(next){
   $('title').textContent=past?'Campaign history':many?'Build links in bulk':'Build a campaign link';
   $('subtitle').textContent=past?'Your last 50 unique links on this browser.':many?'Apply one set of campaign tags to up to 100 destinations.':'See which posts drive visits by tagging your links for analytics.';
   $('one').hidden=$('destination').disabled=many;
-  $('many').hidden=$('destinations').disabled=!many;
+  $('many').hidden=$('destinations').disabled=!many;$('csvImport').hidden=!many;
   $('destinations').required=many;
   $('build').textContent=many?'Build links →':'Build link →';
   if(past)showHistory();else preview();
@@ -1769,7 +1769,7 @@ function row(url,i){
       box.append(canvas,png);
     }catch{box.textContent='Unable to create this QR code. Try a shorter link (up to 2,000 characters).'}
   };
-  actions.append(duplicate,qr);article.append(box);
+  const edit=node('button','Edit / reuse');edit.type='button';edit.onclick=()=>{const u=new URL(url);keys.forEach(k=>{$(k).value=u.searchParams.get('utm_'+k)||'';u.searchParams.delete('utm_'+k)});$('destination').value=u.href;switchTo('single');$('destination').focus()};actions.append(duplicate,edit,qr);article.append(box);
   return article;
 }
 function showHistory(){
@@ -1785,7 +1785,61 @@ $('wipe').onclick=()=>{
 $('exportPast').onclick=()=>exportCSV(recent);
 $('csv').onclick=()=>exportCSV(built);
 $('copyAll').onclick=()=>copy(built.join('\n'),$('results'));
-$('builder').onsubmit=e=>{
+const utmTip=node('p','');utmTip.setAttribute('role','status');$('problem').before(utmTip);function checkNames(){const t=tags(),flags=new Set();for(const k of keys){const value=t[k];if(!value)continue;if(/[A-Z\s]/.test(value))flags.add(k);for(const old of recent){const previous=new URL(old).searchParams.get('utm_'+k);if(previous&&previous!==value&&previous.toLowerCase()===value.toLowerCase())flags.add(k)}}utmTip.textContent=flags.size?'Naming tip: '+[...flags].join(', ')+' contain uppercase/spaces or differ in case from history. Keep names consistent; UTM values are case-sensitive.':'';}function parseImportedCSV(s){
+	if(s.charCodeAt(0)===0xFEFF)s=s.slice(1);
+	const rows=[],cr=String.fromCharCode(13),lf=String.fromCharCode(10);
+	let row=[],cell='',quoted=false,closed=false;
+	for(let i=0;i<s.length;i++){
+		const c=s[i];
+		if(quoted){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else{quoted=false;closed=true}}else cell+=c;continue}
+		if(closed&&c!==','&&c!==cr&&c!==lf)throw Error('Unexpected character after a quote.');
+		if(c==='"'){if(cell.length||closed)throw Error('Unexpected quote.');quoted=true}
+		else if(c===','){row.push(cell);cell='';closed=false}
+		else if(c===cr||c===lf){row.push(cell);rows.push(row);row=[];cell='';closed=false;if(c===cr&&s[i+1]===lf)i++}
+		else cell+=c;
+	}
+	if(quoted)throw Error('Unclosed quote in CSV.');
+	if(cell.length||row.length||closed){row.push(cell);rows.push(row)}
+	return rows.filter(r=>r.some(v=>v.trim()));
+}
+	$('csvFile').onchange=()=>{$('csvProblem').textContent=''};
+	$('builder').addEventListener('reset',()=>{$('csvProblem').textContent=''});
+	$('csvBuild').onclick=async()=>{
+		const file=$('csvFile').files[0];
+		if(!file){$('csvProblem').textContent='Choose a CSV file first.';return}
+		if(file.size>1048576){$('csvProblem').textContent='Use a CSV file of 1 MB or less.';return}
+		$('csvBuild').disabled=true;$('csvProblem').textContent='Reading CSV…';$('results').hidden=true;built=[];
+		try{
+			const source=await file.text();
+			if(mode!=='bulk'||$('csvFile').files[0]!==file)return;
+			const rows=parseImportedCSV(source);
+			if(rows.length<2)throw Error('Add a header and at least one data row.');
+			if(rows.length>101)throw Error('Use at most 100 data rows.');
+			const headers=rows[0].map(h=>h.trim().toLowerCase());
+			if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
+			const urlColumn=headers.includes('destination_url')?headers.indexOf('destination_url'):headers.indexOf('campaign_url');
+			if(urlColumn<0||keys.slice(0,3).some(k=>!headers.includes('utm_'+k)))throw Error('Include destination_url (or campaign_url), utm_source, utm_medium and utm_campaign headers.');
+			const seen=Object.fromEntries(keys.map(k=>[k,new Map()])),conflicts=new Set();
+			const urls=rows.slice(1).map((r,i)=>{
+				if(r.length>headers.length)throw Error('Data row '+(i+1)+' has too many columns.');
+				const t=Object.fromEntries(keys.map(k=>[k,r[headers.indexOf('utm_'+k)]||'']));
+				for(const k of keys){const v=t[k].trim(),lower=v.toLowerCase();if(v&&seen[k].has(lower)&&seen[k].get(lower)!==v)conflicts.add(k);if(v)seen[k].set(lower,v)}
+				try{return buildURL(r[urlColumn]||'',t)}catch(err){throw Error('Data row '+(i+1)+': '+err.message)}
+			});
+			built=urls;
+			recent=[...new Set([...built,...recent])].slice(0,50);
+			if(!save(historyKey,JSON.stringify(recent)))notify('History is available in this tab only.');
+			$('results').querySelector(':scope > textarea')?.remove();
+			$('ready').textContent=built.length===1?'Your link is ready':built.length+' links ready';
+			$('copyAll').hidden=built.length===1;
+			$('items').replaceChildren(...built.map(row));$('results').hidden=false;
+			$('csvProblem').textContent='Built '+built.length+' link(s).'+(conflicts.size?' Check inconsistent case in: '+[...conflicts].join(', ')+'.':'');
+			if(conflicts.size)notify('CSV has inconsistent UTM case; see the import note.');
+			$('ready').focus();$('results').scrollIntoView({block:'start'});
+		}catch(err){$('csvProblem').textContent=err.name==='NotFoundError'?'File changed or moved. Choose it again.':err.message}finally{$('csvBuild').disabled=false}
+	};
+	$('builder').onsubmit=e=>{
+		
   e.preventDefault();preview();
   try{built=batch(raw(),tags())}catch(err){$('problem').textContent=err.message;return}
   recent=[...new Set([...built,...recent])].slice(0,50);
