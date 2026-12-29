@@ -1,0 +1,23 @@
+name: Publish Linkloom 3.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-3.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'hisaankirmani-dev/Linkloom' && github.event.before == '09ce47dc7db8c6754be9be9b3772813710078774'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested Pages revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v3.0.0 --repo hisaankirmani-dev/Linkloom \
+            --target '09ce47dc7db8c6754be9be9b3772813710078774' \
+            --title 'Linkloom 3.0.0 — Campaign health checker' \
+            --notes 'Compare up to five campaign URLs, review naming issues, remove UTM tags and download a text report. Save campaign templates locally and add a colour or logo to QR downloads.
+
+          [Try the comparison demo](https://hisaankirmani-dev.github.io/Linkloom/#compare) · [Changelog](https://github.com/hisaankirmani-dev/Linkloom/blob/main/CHANGELOG.md)'

@@ -4,6 +4,8 @@
 
 Linkloom adds UTM tags to web addresses so you can compare traffic from different campaigns in your analytics platform. Build one link or tag up to 100 destinations at once. Download a QR code for print or export a CSV for your team.
 
+![Compare two campaign links](docs/Linkloom-compare.jpg)
+
 ## Check an existing campaign
 
 [Compare two examples](https://hisaankirmani-dev.github.io/Linkloom/#compare) or paste up to five links into **Check & clean**. Inspect decoded fields and highlighted differences. Copy an address without UTM tags or download a plain-text report. Cleaning keeps other parameters, including click IDs. Avoid private or signed links.
@@ -40,6 +42,12 @@ Linkloom also highlights potential UTM naming inconsistencies for review before 
 ### Templates and print
 
 In Single link, open **Campaign templates** to save a complete destination and five tags locally. Up to 20 templates can be saved. Delete templates separately from history. On a generated link, open **QR code** and choose a dark colour. A PNG, JPEG or WebP logo up to 2 MB goes below the code.
+
+<details><summary>Preview the QR code controls</summary>
+
+![QR colour and logo controls](docs/Linkloom-QR.jpg)
+
+</details>
 
 ## Privacy and limits
 
