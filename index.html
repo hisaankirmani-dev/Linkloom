@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linkloom · Campaign URL builder</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f4ec;color:#153e38;font:16px/1.5 system-ui;margin:0}main{max-width:720px;margin:auto;padding:5vh 5%}header{font-weight:800;letter-spacing:2px}b{background:#d5f683;padding:5px 10px;border-radius:20px}h1{font:normal clamp(34px,6vw,52px)/1.1 Georgia;margin:30px 0 10px}form{background:white;border:1px solid #d8dfd9;padding:5%;border-radius:20px;display:grid;gap:16px;grid-template-columns:1fr 1fr}label{min-width:0;font-weight:600;font-size:14px}input,textarea{display:block;width:100%;font:16px system-ui;border:1px solid #acbdb7;border-radius:8px;padding:12px;margin-top:5px;color:inherit}button{font:600 15px system-ui;color:white;background:#154b41;border:0;border-radius:10px;padding:13px;cursor:pointer}button:disabled{opacity:.55;cursor:default}.wide,section{grid-column:1/-1}section{background:#143e38;color:white;padding:5%;border-radius:16px;margin-top:14px}textarea{background:transparent;font:14px/1.5 monospace;resize:vertical}section button{background:#d5f683;color:#153e38;margin-top:12px}small{display:block;margin-top:10px}#demo{background:none;color:inherit;text-decoration:underline;padding:0} @media(max-width:480px){form{grid-template-columns:1fr}}
+</style>
+<main><header><b>↗</b> LINKLOOM</header>
+<h1>Build a campaign link</h1>
+<p>Tag a link so you can see which posts bring visitors to your website. <button id="demo">Try an example</button></p>
+<form id="builder">
+<label class="wide">Destination URL<input name="destination" type="url" required placeholder="https://example.com/shop"></label>
+<label>Source<input name="source" required placeholder="instagram"></label>
+<label>Medium<input name="medium" required placeholder="social"></label>
+<label class="wide">Campaign name<input name="campaign" required placeholder="winter_collection"></label>
+<label>Content (optional)<input name="content" placeholder="reel_a"></label>
+<label>Term (optional)<input name="term" placeholder="walnut_carving"></label>
+<button>Build link</button><button type="reset" style="background:#edf1ec;color:inherit">Clear</button>
+</form>
+<section><label>Campaign URL<textarea readonly rows="4" id="result" placeholder="Your link will appear here"></textarea></label>
+<button id="copy" disabled>Copy link</button><small role="status" id="note"></small></section>
+<small>Runs in your browser. Existing source, medium, campaign, content and term tags are replaced. Keep private details out of links.</small>
+</main>
+<script>
+const form = document.querySelector('form');
+const output = document.querySelector('#result');
+const copyButton = document.querySelector('#copy');
+const note = document.querySelector('#note');
+function clearResult(){
+  output.value = '';
+  copyButton.disabled = true;
+  note.textContent = '';
+}
+form.oninput = form.onreset = clearResult;
+form.onsubmit = event => {
+  event.preventDefault();
+  clearResult();
+  const data = new FormData(form);
+  let url;
+  try { url = new URL(data.get('destination').trim()); } catch {}
+  if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
+    note.textContent = 'Use an HTTP or HTTPS link without embedded login details.';
+    return;
+  }
+  for (const key of ['source','medium','campaign','content','term']) {
+    const value = data.get(key).trim();
+    if (!value && form.elements[key].required) {
+      form.elements[key].focus();
+      note.textContent = 'Enter a value for ' + key + '.';
+      return;
+    }
+    url.searchParams.delete('utm_' + key);
+    if (value) url.searchParams.set('utm_' + key, value);
+  }
+  output.value = url.href;
+  copyButton.disabled = false;
+};
+document.querySelector('#demo').onclick = () => {
+  const values = ['https://example.com/shop','instagram','social','winter_collection','reel_a',''];
+  values.forEach((value,i) => form.elements[i].value = value);
+  form.requestSubmit();
+};
+copyButton.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(output.value);
+    note.textContent = 'Copied.';
+  } catch {
+    output.focus();
+    output.select();
+    note.textContent = 'Use Copy on the selected link.';
+  }
+};
+</script></html>
