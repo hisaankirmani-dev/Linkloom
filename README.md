@@ -1,24 +1,44 @@
 # Linkloom
 
-Build UTM campaign links locally in a browser. No installation, account, analytics scripts or external dependencies.
+[Open the campaign builder](https://hisaankirmani-dev.github.io/Linkloom/) · [Report a problem](https://github.com/hisaankirmani-dev/Linkloom/issues)
 
-## Try it
+Linkloom adds UTM tags to web addresses so you can compare traffic from different campaigns in your analytics platform. Build one link or tag up to 100 destinations at once. Download a QR code for print or export a CSV for your team.
 
-Open index.html in a browser and choose **Try an example**. Replace the example URL with a site you manage. Use the same campaign name for related posts and change Content for each version, such as reel_a and reel_b. Build and copy each link before editing the next one.
+## Try a campaign
 
-A UTM tag is a label in a web address. Your site's analytics software must already support these tags to report visits. Linkloom itself records no clicks. Anyone seeing the link can read the labels.
+1. Choose **Single link** and **Try an example**.
+2. Replace the sample destination with a page you manage. Choose Instagram and enter a campaign name such as winter_collection.
+3. Enter reel_a in Content, choose **Build link**, then **Copy link**. Repeat with reel_b to distinguish the posts.
+4. For multiple destinations, choose **Bulk links**. Paste one address per line and use **Export CSV** after building.
 
-## Check a change
+| Field | Purpose | Example |
+| --- | --- | --- |
+| Source | Where the visitor came from | instagram |
+| Medium | The marketing channel | social |
+| Campaign | Shared name for a promotion | winter_collection |
+| Content | Optional creative label | reel_a |
+| Term | Optional search keyword | walnut_carving |
 
-- Start with https://example.com/?item=2&utm_source=old#shop and enter instagram, social and winter_sale. Check that item=2 and #shop survive and only one utm_source remains.
-- Enter A & B as content. Check that the ampersand becomes %26.
-- Clear the form and check that Copy is disabled.
-- Try a mailto: link and check that there is no output.
+Presets fill source and medium. Edit them to match your team's naming conventions. The Google Ads preset is for manual tagging. Check your existing ad tagging setup before using it.
 
-Avoid signed URLs as changing query encoding may invalidate signatures. Only the five lowercase UTM fields shown are replaced.
+## Privacy and limits
 
-## Contribute
+- Linkloom runs locally in your browser without external scripts or tracking. Your destination needs analytics to report visits. Hosting providers may log page requests.
+- The browser stores your theme and up to 50 unique generated URLs. Use **History → Clear history** on a shared device. A downloaded CSV or QR image stays on your device until you delete it.
+- Only use public HTTP(S) addresses. Never include personal data or access tokens. All five listed lowercase UTM fields are replaced, including blank optional fields. Other parameters and fragments are retained, but URL encoding can change. Avoid signed links.
+- Generated URLs are limited to 8,192 characters and QR codes to 2,000. Test QR images on your phone before printing. Shorter links scan more easily.
 
-Open an issue with your browser, steps, expected result and actual result. Use example.com instead of sharing private links. Pull requests should include a test example. Please keep the app usable offline.
+## Run and contribute
 
-Initial implementation created with ChatGPT assistance.
+Download index.html and open it in a modern browser. No build step or server is needed. If the browser blocks clipboard access, copy the selected text manually. Storage for local files depends on the browser.
+
+For a bug report, include your browser, steps and expected result using sample URLs. Contributions should keep offline use working. Before submitting a change, check the following.
+
+- Build https://example.com/?item=2&utm_source=old#shop with the Instagram preset. Confirm item=2 and #shop remain and only one utm_source appears.
+- Build a batch with an invalid second line. Check the line number. Correct the address and verify both CSV rows.
+- Scan a downloaded QR code and compare the decoded URL with the original.
+- Switch themes, test narrow screens and clear history.
+
+## Credits
+
+Linkloom is MIT licensed. The QR encoder is Kazuhiko Arase's QRCode for JavaScript, bundled from the qrcode-terminal adaptation. Its notices and license terms are embedded in index.html. Developed with ChatGPT assistance.
