@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Create UTM campaign links, export batches to CSV and download QR codes. Private, free and offline.">
-<title>Linkloom — Campaign link studio</title>
+<title>Free UTM Builder for Campaign Links | Linkloom</title>
+<link rel="canonical" href="https://hisaankirmani-dev.github.io/Linkloom/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free UTM Builder for Campaign Links | Linkloom">
+<meta property="og:description" content="Build UTM campaign links, create batches from CSV and download QR codes in your browser.">
+<meta property="og:url" content="https://hisaankirmani-dev.github.io/Linkloom/">
+<meta name="twitter:card" content="summary">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--paper:#f4f6f4;--card:#fff;--ink:#152f2b;--sub:#536965;--line:#d8e1de;--deep:#075847;--soft:#e2f5eb;--lime:#ccfa81;--error:#a02f22}
@@ -79,14 +85,14 @@ a{color:var(--deep)}
 <button id="theme">Dark mode</button>
 </header>
 <main>
-<div class="intro"><div class="eyebrow">CAMPAIGN STUDIO &nbsp; / &nbsp; 02</div><h1 id="title">Build a campaign link</h1><p id="subtitle">See which posts drive visits by tagging your links for analytics.</p></div>
+<div class="intro"><div class="eyebrow">CAMPAIGN STUDIO &nbsp; / &nbsp; 02</div><h1 id="title">Build UTM campaign links</h1><p id="subtitle">See which posts drive visits by tagging your links for analytics.</p></div>
 <div id="workspace">
 <div class="layout">
 <form id="builder" class="panel">
 <div class="row"><h2>Campaign details</h2><button class="plain" type="button" id="example">Try an example ↗</button></div>
 <label id="one">Destination URL<input id="destination" type="url" required placeholder="https://example.com/shop"></label>
 <label hidden id="many">Destination URLs<textarea id="destinations" rows="5" disabled placeholder="https://example.com/shop&#10;https://example.com/offers"></textarea><small>One URL per line, up to 100. All links share the tags below.</small></label>
-<div id="csvImport" hidden><label>CSV file<input id="csvFile" type="file" accept=".csv,text/csv"></label><small>Headers: destination_url (or campaign_url), utm_source, utm_medium, utm_campaign; optional utm_content and utm_term. Up to 100 rows, 1 MB. Processed only in this browser.</small><button type="button" id="csvBuild">Build from CSV</button><p id="csvProblem" role="status"></p></div><div><strong>Channel presets</strong><div id="presets"></div><small>Choosing a channel fills in source and medium. You can edit both.</small></div>
+<div id="csvImport" hidden><label>CSV file<input id="csvFile" type="file" accept=".csv,text/csv"></label><small>Headers: destination_url (or campaign_url), utm_source, utm_medium, utm_campaign; optional utm_content and utm_term. Up to 100 rows, 1 MB. Processed only in this browser.</small><div class="actions"><button type="button" id="csvBuild">Build from CSV</button><a class="btn" href="data:text/csv;charset=utf-8,destination_url%2Cutm_source%2Cutm_medium%2Cutm_campaign%2Cutm_content%2Cutm_term%0D%0Ahttps%3A%2F%2Fexample.com%2Fshop%2Cinstagram%2Csocial%2Cwinter_collection%2Creel_a%2C%0D%0A" download="linkloom-template.csv">Download CSV template</a></div><small>Replace the example row with your own campaign details.</small><p id="csvProblem" role="status"></p></div><div><strong>Channel presets</strong><div id="presets"></div><small>Choosing a channel fills in source and medium. You can edit both.</small><details class="guide"><summary>Custom channel presets</summary><p>Fill in Source and Medium below, then save them on this browser for reuse.</p><label>Preset name<input id="presetName" maxlength="40" placeholder="e.g. Partner email"></label><button type="button" id="savePreset">Save current channel</button><small id="presetStatus" role="status"></small><div id="customPresets"></div></details></div>
 <details class="guide">
 	<summary>What do these campaign fields mean?</summary>
 <p>These tags label visits in your analytics tool; they do not track clicks by themselves.</p>
@@ -111,7 +117,7 @@ a{color:var(--deep)}
 </div>
 <section class="panel" hidden id="results"><div class="row"><h2 tabindex="-1" id="ready">Links ready</h2><div class="actions"><button id="copyAll">Copy all</button><button id="csv">Export CSV</button></div></div><div id="items"></div></section>
 </div>
-<section class="panel" hidden id="archive"><div class="row"><h2>Recent links</h2><div class="actions"><button id="exportPast">Export CSV</button><button id="wipe">Clear history</button></div></div><small id="storage"></small><div id="past"></div></section>
+<section class="panel" hidden id="archive"><div class="row"><h2>Recent links</h2><div class="actions"><button id="exportPast">Export CSV</button><button id="wipe">Clear history</button></div></div><small id="storage"></small><label>Search history<input id="historySearch" type="search" placeholder="Campaign or source" autocomplete="off"></label><small id="historySearchStatus" role="status"></small><div id="past"></div></section>
 </main>
 <footer><span>Linkloom 2.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="https://github.com/hisaankirmani-dev/Linkloom/issues">Report an issue</a></div></footer>
 <div role="status" id="message"></div>
@@ -1714,12 +1720,12 @@ for(const [name,source,medium] of [['Instagram','instagram','social'],['Facebook
   b.onclick=()=>{$('source').value=source;$('medium').value=medium;preview()};
   $('presets').append(b);
 }
-function switchTo(next){
+const customPresetKey='linkloom.customPresets.v1';let customPresets=[];try{const stored=JSON.parse(read(customPresetKey)||'[]');if(Array.isArray(stored))customPresets=stored.filter(p=>p&&typeof p.name==='string'&&typeof p.source==='string'&&typeof p.medium==='string'&&p.name.trim()&&p.source.trim()&&p.medium.trim()&&p.name.length<=40&&p.source.length<=200&&p.medium.length<=200).slice(0,20);}catch{}function renderCustomPresets(){const list=$('customPresets');list.replaceChildren();if(!customPresets.length){list.append(node('small','No custom presets saved yet.'));return;}customPresets.forEach((p,i)=>{const wrap=node('div','');wrap.className='actions';wrap.style.marginTop='8px';const use=node('button',p.name);use.type='button';use.title=p.source+' / '+p.medium;use.onclick=()=>{$('source').value=p.source;$('medium').value=p.medium;preview();$('presetStatus').textContent='Applied '+p.name+'.';};const del=node('button','Remove');del.type='button';del.setAttribute('aria-label','Remove preset '+p.name);del.onclick=()=>{if(!confirm('Remove preset "'+p.name+'"?'))return;const next=customPresets.filter((_,j)=>j!==i);if(!save(customPresetKey,JSON.stringify(next))){$('presetStatus').textContent='Could not save in this browser.';return;}customPresets=next;renderCustomPresets();$('presetStatus').textContent='Removed '+p.name+'.';};wrap.append(use,del);list.append(wrap);});}$('savePreset').onclick=()=>{const name=$('presetName').value.trim(),source=$('source').value.trim(),medium=$('medium').value.trim();if(!name||!source||!medium){$('presetStatus').textContent='Enter a name, source and medium first.';return;}if(name.length>40||source.length>200||medium.length>200){$('presetStatus').textContent='Name must be at most 40 characters and source and medium at most 200.';return;}if(customPresets.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('presetStatus').textContent='Choose a different preset name.';return;}if(customPresets.length>=20){$('presetStatus').textContent='Remove a preset before adding another (limit 20).';return;}const next=[...customPresets,{name,source,medium}];if(!save(customPresetKey,JSON.stringify(next))){$('presetStatus').textContent='Could not save in this browser.';return;}customPresets=next;$('presetName').value='';renderCustomPresets();$('presetStatus').textContent='Saved '+name+'.';};renderCustomPresets();function switchTo(next){
   mode=next;
   const many=next==='bulk',past=next==='historyTab';
   for(const id of ['single','bulk','historyTab'])$(id).setAttribute('aria-pressed',String(id===next));
   $('workspace').hidden=past;$('archive').hidden=!past;
-  $('title').textContent=past?'Campaign history':many?'Build links in bulk':'Build a campaign link';
+  $('title').textContent=past?'Campaign history':many?'Build links in bulk':'Build UTM campaign links';
   $('subtitle').textContent=past?'Your last 50 unique links on this browser.':many?'Apply one set of campaign tags to up to 100 destinations.':'See which posts drive visits by tagging your links for analytics.';
   $('one').hidden=$('destination').disabled=many;
   $('many').hidden=$('destinations').disabled=!many;$('csvImport').hidden=!many;
@@ -1773,7 +1779,7 @@ function row(url,i){
   return article;
 }
 function showHistory(){
-  $('past').replaceChildren(...recent.map(row));
+  const query=$('historySearch').value.trim().toLowerCase();const visible=recent.filter(url=>{if(!query)return true;try{const p=new URL(url).searchParams;return ['utm_campaign','utm_source'].some(k=>(p.get(k)||'').toLowerCase().includes(query));}catch{return false;}});$('past').replaceChildren(...visible.map(row));$('historySearchStatus').textContent=query?(visible.length?visible.length+' of '+recent.length+' links match.':'No matching links.')+' Export and clear apply to all history.':(recent.length?'Export and clear apply to all history.':'');$('historySearch').oninput=showHistory;
   $('wipe').disabled=$('exportPast').disabled=!recent.length;
   $('storage').textContent=recent.length?'Saved on this device only.':'Build a link to see it here.';
 }
