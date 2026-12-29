@@ -1857,6 +1857,38 @@ const utmTip=node('p','');utmTip.setAttribute('role','status');$('problem').befo
   $('ready').focus();$('results').scrollIntoView({block:'start'});
 };
 preview();
+	(()=> {
+		const fileInput=$('csvFile'), button=$('csvBuild'), original=button.onclick;
+		let review=null;
+		const panel=document.createElement('section'); panel.id='csvReview'; panel.hidden=true; panel.setAttribute('aria-label','CSV review'); button.parentElement.after(panel);
+		const style=document.createElement('style'); style.textContent='#csvReview{margin:16px 0}#csvReview .csv-scroll{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px}#csvReview table{border-collapse:collapse;min-width:100%}#csvReview th,#csvReview td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#csvReview input{min-width:150px;width:100%}#csvReview .dup{min-width:120px}'; document.head.appendChild(style);
+		function clearReview(){review=null;panel.hidden=true;panel.replaceChildren();button.textContent='Review CSV'}
+		fileInput.addEventListener('change',clearReview); $('builder').addEventListener('reset',()=>setTimeout(clearReview,0)); clearReview();
+		button.onclick=async()=> {
+			if(review){try{const csv=[review.headers,...review.rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const transfer=new DataTransfer();transfer.items.add(new File([csv],fileInput.files[0].name,{type:'text/csv'}));fileInput.files=transfer.files;await original.call(button)}catch(err){$('csvProblem').textContent='Could not build reviewed rows: '+err.message}return}
+			const file=fileInput.files[0]; if(!file){$('csvProblem').textContent='Choose a CSV file first.';return} if(file.size>1048576){$('csvProblem').textContent='Use a CSV file of 1 MB or less.';return}
+			button.disabled=true; $('csvProblem').textContent='Reading CSV…';
+			try{
+				const rows=parseImportedCSV(await file.text()); if(fileInput.files[0]!==file)return;
+				if(rows.length<2)throw Error('Add a header and at least one data row.'); if(rows.length>101)throw Error('Use at most 100 data rows.');
+				const headers=rows[0].map(h=>h.trim().toLowerCase()); if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
+				const urlColumn=headers.includes('destination_url')?headers.indexOf('destination_url'):headers.indexOf('campaign_url'); if(urlColumn<0||keys.slice(0,3).some(k=>!headers.includes('utm_'+k)))throw Error('Include destination_url (or campaign_url), utm_source, utm_medium and utm_campaign.');
+				if(rows.slice(1).some(r=>r.length>headers.length))throw Error('A data row has too many columns.');
+				review={headers,rows:rows.slice(1).map(r=>headers.map((_,i)=>r[i]||'')),urlColumn}; renderReview(); button.textContent='Build reviewed CSV'; $('csvProblem').textContent='Review and edit rows, then build.'; panel.hidden=false;
+			}catch(err){$('csvProblem').textContent=err.name==='NotFoundError'?'File changed or moved. Choose it again.':err.message}finally{button.disabled=false}
+		};
+		function renderReview(){
+			panel.replaceChildren(); const heading=document.createElement('h3');heading.textContent='Review CSV rows';panel.appendChild(heading);
+			const help=document.createElement('p');help.textContent='Edit rows before building; scroll sideways for all columns. Duplicates are flagged, not removed. Your original file is unchanged.';panel.appendChild(help);
+			const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
+			const scroll=document.createElement('div');scroll.className='csv-scroll';const table=document.createElement('table');scroll.appendChild(table);panel.appendChild(scroll);
+			const head=document.createElement('thead'), headerRow=document.createElement('tr');['Row','Duplicate',...review.headers].forEach(label=>{const th=document.createElement('th');th.scope='col';th.textContent=label;headerRow.appendChild(th)});head.appendChild(headerRow);table.appendChild(head);
+			const body=document.createElement('tbody'), flags=[];table.appendChild(body);
+			review.rows.forEach((r,i)=>{const tr=document.createElement('tr'), number=document.createElement('th');number.scope='row';number.textContent=String(i+1);tr.appendChild(number);r.forEach((value,j)=>{const td=document.createElement('td'), field=document.createElement('input');field.type='text';field.value=value;field.setAttribute('aria-label','Row '+(i+1)+' '+review.headers[j]);field.addEventListener('input',()=>{r[j]=field.value;flagDuplicates()});td.appendChild(field);tr.appendChild(td)});const flag=document.createElement('td');flag.className='dup';flags.push(flag);tr.insertBefore(flag,tr.children[1]);body.appendChild(tr)});
+			function flagDuplicates(){const seen=new Map();let count=0;review.rows.forEach((r,i)=>{flags[i].textContent='';try{const tags=Object.fromEntries(keys.map(k=>[k,r[review.headers.indexOf('utm_'+k)]||'']));const url=buildURL(r[review.urlColumn]||'',tags);if(seen.has(url)){flags[i].textContent='Same as row '+seen.get(url);count++}else seen.set(url,i+1)}catch(_){}});status.textContent=count?count+' duplicate row'+(count===1?'':'s')+' flagged.':'No duplicate links found.'}
+			flagDuplicates();
+		}
+	})();
 </script>
 </body>
 </html>
