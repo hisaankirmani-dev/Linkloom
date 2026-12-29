@@ -1,8 +1,14 @@
-# Linkloom
+# Linkloom 3.0
 
 [Open the campaign builder](https://hisaankirmani-dev.github.io/Linkloom/) · [Report a problem](https://github.com/hisaankirmani-dev/Linkloom/issues)
 
 Linkloom adds UTM tags to web addresses so you can compare traffic from different campaigns in your analytics platform. Build one link or tag up to 100 destinations at once. Download a QR code for print or export a CSV for your team.
+
+## Check an existing campaign
+
+[Compare two examples](https://hisaankirmani-dev.github.io/Linkloom/#compare) or paste up to five links into **Check & clean**. Inspect decoded fields and highlighted differences. Copy an address without UTM tags or download a plain-text report. Cleaning keeps other parameters, including click IDs. Avoid private or signed links.
+
+The score starts at 100. Missing source, medium or campaign costs 20 points each. A repeated UTM key costs 10. Each tag using uppercase letters or spaces costs 5. The score measures naming conventions only. It cannot verify a destination or predict traffic. Review any suggested fixes before using them. The first nonempty value is kept for each standard field.
 
 ## Try a campaign
 
@@ -23,13 +29,17 @@ Presets fill source and medium. Edit them to match your team's naming convention
 
 ## More workflows
 
-For per-row tags, choose **Bulk links**, download the CSV template, fill it in, and select the file before choosing **Build from CSV**. Each row can have its own destination and UTM values.
+For per-row tags, choose **Bulk links**, download the CSV template, fill it in, and select the file before choosing **Review CSV**, checking row errors and duplicates, then choosing **Build reviewed CSV**. Each row can have its own destination and UTM values.
 
 In **History**, search by campaign or source and choose **Edit / reuse** to load a saved link. Export and clear apply to all history.
 
 To reuse a channel, fill in Source and Medium, open **Custom channel presets**, name it and save it. Custom presets are stored in this browser and can be removed there.
 
 Linkloom also highlights potential UTM naming inconsistencies for review before sharing.
+
+### Templates and print
+
+In Single link, open **Campaign templates** to save a complete destination and five tags locally. Up to 20 templates can be saved. Delete templates separately from history. On a generated link, open **QR code** and choose a dark colour. A PNG, JPEG or WebP logo up to 2 MB goes below the code.
 
 ## Privacy and limits
 
@@ -48,6 +58,10 @@ For a bug report, include your browser, steps and expected result using sample U
 - Build a batch with an invalid second line. Check the line number. Correct the address and verify both CSV rows.
 - Scan a downloaded QR code and compare the decoded URL with the original.
 - Switch themes, test narrow screens and clear history.
+
+## Development
+
+Run `node --test tests/campaign.test.cjs` with Node 22 or newer. See the [contribution guide](CONTRIBUTING.md) and [changelog](CHANGELOG.md).
 
 ## Credits
 

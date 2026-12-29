@@ -11,7 +11,10 @@
 <meta property="og:title" content="Free UTM Builder for Campaign Links | Linkloom">
 <meta property="og:description" content="Build UTM campaign links, create batches from CSV and download QR codes in your browser.">
 <meta property="og:url" content="https://hisaankirmani-dev.github.io/Linkloom/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<meta property="og:image" content="https://hisaankirmani-dev.github.io/Linkloom/social.png">
+<meta property="og:image:alt" content="Linkloom — Build, compare and clean campaign links">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--paper:#f4f6f4;--card:#fff;--ink:#152f2b;--sub:#536965;--line:#d8e1de;--deep:#075847;--soft:#e2f5eb;--lime:#ccfa81;--error:#a02f22}
@@ -76,16 +79,51 @@ a{color:var(--deep)}
 [hidden]{display:none!important}
 @media(max-width:830px){.layout{grid-template-columns:minmax(0,1fr)}header nav{order:3;width:100%}nav button{flex:1}.intro{padding-top:22px}.panel{border-radius:15px}}
 @media(max-width:490px){.pair{grid-template-columns:1fr}.actions{gap:7px}button,.btn{padding:10px}.row{gap:6px}#presets button{flex:auto}}
+
+button,.btn{transition:background-color .16s,border-color .16s,transform .16s}
+button:active{transform:translateY(1px)}
+nav button{white-space:nowrap}
+details{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:650}
+#inspectTab[aria-pressed=true]{background:var(--lime);color:#103f37}
+#inspectInput{font:15px/1.6 ui-monospace,monospace}
+#inspector,#learn{margin-top:22px;min-width:0}
+#checkStatus:empty,#analysisPanel:empty{display:none}
+.compare{overflow:auto;margin:15px 0}
+.compare table{border-spacing:0;width:100%;text-align:left}
+.compare td,.compare th{padding:12px;min-width:145px;max-width:280px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.difference{background:var(--soft)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:6px}
+.fields dt{font-weight:650}
+.fields dd{margin:0}
+#analysisPanel strong{color:var(--deep)}
+#templates .actions{padding:5px 0}
+#templates button{overflow-wrap:anywhere;max-width:100%}
+input[type=color]{padding:4px;height:44px;width:120px}
+input[type=file]{max-width:100%}
+#learn a{padding:5px 0}
+#learn .actions{column-gap:20px}
+#learn details p{margin-top:8px}
+@media(max-width:580px){nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}.fields{grid-template-columns:minmax(0,1fr)}.fields dd{margin-bottom:8px}#analysisPanel .actions>*{flex:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#103f37"/><g stroke="#ccfa81" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M16 17l6-6a6 6 0 0 1 8 8l-6 6M24 23l-6 6a6 6 0 0 1-8-8l6-6M15 25l10-10"/></g></svg>Linkloom</div>
-<nav aria-label="Workspace"><button id="single" aria-pressed="true">Single link</button><button id="bulk" aria-pressed="false">Bulk links</button><button id="historyTab" aria-pressed="false">History</button></nav>
+<nav aria-label="Workspace"><button id="single" aria-pressed="true">Single link</button><button id="bulk" aria-pressed="false">Bulk links</button><button id="inspectTab" aria-pressed="false">Check &amp; clean</button><button id="historyTab" aria-pressed="false">History</button></nav>
 <button id="theme">Dark mode</button>
 </header>
 <main>
-<div class="intro"><div class="eyebrow">CAMPAIGN STUDIO &nbsp; / &nbsp; 02</div><h1 id="title">Build UTM campaign links</h1><p id="subtitle">See which posts drive visits by tagging your links for analytics.</p></div>
+<div class="intro"><div class="eyebrow">CAMPAIGN STUDIO &nbsp; / &nbsp; 03</div><h1 id="title">Build UTM campaign links</h1><p id="subtitle">See which posts drive visits by tagging your links for analytics.</p></div>
+<section class="panel stack" id="inspector" hidden>
+<div class="row"><h2>Campaign health checker</h2><button id="inspectExample">Compare two examples ↗</button></div>
+<label>Campaign URLs<textarea id="inspectInput" rows="4" placeholder="https://example.com/?utm_source=instagram&amp;utm_medium=social"></textarea></label>
+<small>One address per line, up to five. Cleaning removes all utm_ tags and retains other parameters, including click IDs. Avoid signed links. Your inputs stay in this tab.</small>
+<div class="actions"><button class="primary" id="inspectRun">Check links →</button></div>
+<details><summary>How scoring works</summary><p>Start at 100. Deduct 20 for each missing source, medium or campaign, 10 per repeated UTM key and 5 per tag with uppercase letters or spaces. These are naming suggestions. They cannot verify traffic, analytics setup or whether a page works.</p></details>
+<p id="checkStatus" role="status"></p><div id="analysisPanel"></div>
+</section>
 <div id="workspace">
 <div class="layout">
 <form id="builder" class="panel">
@@ -107,19 +145,33 @@ a{color:var(--deep)}
 <div class="pair"><label>Source<input id="source" required placeholder="instagram"></label><label>Medium<input id="medium" required placeholder="social"></label></div>
 <label>Campaign name<input id="campaign" required placeholder="winter_collection"><small>Use the same spelling and case across related posts.</small></label>
 <div class="pair"><label>Content <span>Optional</span><input id="content" placeholder="reel_a"></label><label>Term <span>Optional</span><input id="term" placeholder="walnut_carving"></label></div>
+<details id="templatePanel" class="guide"><summary>Campaign templates</summary><p>Save the destination and all five tags on this browser. Loading replaces the current form.</p>
+<label>Template name<input id="templateName" maxlength="40" placeholder="Friday newsletter"></label>
+<button type="button" id="saveTemplate">Save campaign</button><div id="templates"></div></details>
 <p role="alert" id="problem"></p>
 <div class="actions"><button class="primary" id="build">Build link →</button><button type="reset">Clear</button></div>
 </form>
 <aside class="stack">
-<div class="panel preview"><div class="row"><div class="eyebrow">LIVE PREVIEW</div><span id="count"></span></div><code id="sample"></code><p id="hint"></p></div>
+<div class="panel preview"><div class="row"><div class="eyebrow">LIVE PREVIEW</div><span id="count"></span></div><code id="sample"></code><p id="hint"></p><button style="margin-top:16px" id="checkCurrent">Check this link →</button></div>
 <div class="panel stack"><h2>Before you share</h2><p>Linkloom replaces the five UTM tags shown here. Other query values and page anchors stay in place. Avoid signed links.</p><p>Your website’s analytics tool measures visits. Linkloom doesn’t collect clicks.</p><small>Keep personal details out of URLs. The last 50 links you build are saved in this browser. Clear them in History.</small></div>
 </aside>
 </div>
 <section class="panel" hidden id="results"><div class="row"><h2 tabindex="-1" id="ready">Links ready</h2><div class="actions"><button id="copyAll">Copy all</button><button id="csv">Export CSV</button></div></div><div id="items"></div></section>
 </div>
 <section class="panel" hidden id="archive"><div class="row"><h2>Recent links</h2><div class="actions"><button id="exportPast">Export CSV</button><button id="wipe">Clear history</button></div></div><small id="storage"></small><label>Search history<input id="historySearch" type="search" placeholder="Campaign or source" autocomplete="off"></label><small id="historySearchStatus" role="status"></small><div id="past"></div></section>
-</main>
-<footer><span>Linkloom 2.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="https://github.com/hisaankirmani-dev/Linkloom/issues">Report an issue</a></div></footer>
+<section class="panel stack" id="learn">
+<h2>Tools &amp; guides</h2>
+<div class="actions"><a href="bulk-utm-builder.html">Bulk UTM builder</a>
+<a href="instagram-utm.html">Instagram UTM generator</a>
+<a href="google-ads-utm.html">Google Ads UTM builder</a>
+<a href="utm-decoder.html">UTM link decoder</a>
+<a href="qr-code-generator.html">Campaign QR code generator</a>
+<a href="utm-remover.html">UTM parameter remover</a></div>
+<details><summary>How do I compare two posts?</summary><p>Use the same campaign, source and medium. Change Content from reel_a to reel_b. Paste both links into Check &amp; clean to see the differences.</p></details>
+<details><summary>Where do I see clicks?</summary><p>Open the analytics platform installed on your destination website. Linkloom builds links and checks naming. It never records visits to your destination.</p></details>
+<details><summary>What stays on my device?</summary><p>Your theme, recent links, templates and presets stay in browser storage. Clear history removes recent links. Delete templates and presets separately. Never include private data in a URL.</p></details>
+</section></main>
+<footer><span>Linkloom 3.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="https://github.com/hisaankirmani-dev/Linkloom/issues">Report an issue</a></div></footer>
 <div role="status" id="message"></div>
 <!-- QRCode for JavaScript, copyright (c) 2009 Kazuhiko Arase. Bundled for browsers from qrcode-terminal's vendored Node adaptation.
 Copyright (c) 2009 Kazuhiko Arase
@@ -1639,7 +1691,7 @@ function buildURL(raw,tags){
   for(const key of keys){
     const value=tags[key].trim();
     if(keys.indexOf(key)<3 && !value) throw Error('Fill in '+key+' before building.');
-    u.searchParams.delete('utm_'+key);
+    for(const name of [...u.searchParams.keys()]) if(name.toLowerCase()==='utm_'+key) u.searchParams.delete(name);
     if(value) u.searchParams.set('utm_'+key,value);
   }
   if(u.href.length>8192) throw Error('Use a shorter URL or shorter campaign tags.');
@@ -1723,8 +1775,17 @@ for(const [name,source,medium] of [['Instagram','instagram','social'],['Facebook
 const customPresetKey='linkloom.customPresets.v1';let customPresets=[];try{const stored=JSON.parse(read(customPresetKey)||'[]');if(Array.isArray(stored))customPresets=stored.filter(p=>p&&typeof p.name==='string'&&typeof p.source==='string'&&typeof p.medium==='string'&&p.name.trim()&&p.source.trim()&&p.medium.trim()&&p.name.length<=40&&p.source.length<=200&&p.medium.length<=200).slice(0,20);}catch{}function renderCustomPresets(){const list=$('customPresets');list.replaceChildren();if(!customPresets.length){list.append(node('small','No custom presets saved yet.'));return;}customPresets.forEach((p,i)=>{const wrap=node('div','');wrap.className='actions';wrap.style.marginTop='8px';const use=node('button',p.name);use.type='button';use.title=p.source+' / '+p.medium;use.onclick=()=>{$('source').value=p.source;$('medium').value=p.medium;preview();$('presetStatus').textContent='Applied '+p.name+'.';};const del=node('button','Remove');del.type='button';del.setAttribute('aria-label','Remove preset '+p.name);del.onclick=()=>{if(!confirm('Remove preset "'+p.name+'"?'))return;const next=customPresets.filter((_,j)=>j!==i);if(!save(customPresetKey,JSON.stringify(next))){$('presetStatus').textContent='Could not save in this browser.';return;}customPresets=next;renderCustomPresets();$('presetStatus').textContent='Removed '+p.name+'.';};wrap.append(use,del);list.append(wrap);});}$('savePreset').onclick=()=>{const name=$('presetName').value.trim(),source=$('source').value.trim(),medium=$('medium').value.trim();if(!name||!source||!medium){$('presetStatus').textContent='Enter a name, source and medium first.';return;}if(name.length>40||source.length>200||medium.length>200){$('presetStatus').textContent='Name must be at most 40 characters and source and medium at most 200.';return;}if(customPresets.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('presetStatus').textContent='Choose a different preset name.';return;}if(customPresets.length>=20){$('presetStatus').textContent='Remove a preset before adding another (limit 20).';return;}const next=[...customPresets,{name,source,medium}];if(!save(customPresetKey,JSON.stringify(next))){$('presetStatus').textContent='Could not save in this browser.';return;}customPresets=next;$('presetName').value='';renderCustomPresets();$('presetStatus').textContent='Saved '+name+'.';};renderCustomPresets();function switchTo(next){
   mode=next;
   const many=next==='bulk',past=next==='historyTab';
-  for(const id of ['single','bulk','historyTab'])$(id).setAttribute('aria-pressed',String(id===next));
-  $('workspace').hidden=past;$('archive').hidden=!past;
+  for(const id of ['single','bulk','inspectTab','historyTab'])$(id).setAttribute('aria-pressed',String(id===next));
+  $('inspector').hidden=next!=='inspectTab';
+  $('workspace').hidden=past||next==='inspectTab';
+  $('templatePanel').hidden=many;
+  if(next==='inspectTab'){
+    $('archive').hidden=true;
+    $('title').textContent='Check & clean UTM links';
+    $('subtitle').textContent='Decode tags, compare campaigns and preview changes before sharing.';
+    return;
+  }
+  $('archive').hidden=!past;
   $('title').textContent=past?'Campaign history':many?'Build links in bulk':'Build UTM campaign links';
   $('subtitle').textContent=past?'Your last 50 unique links on this browser.':many?'Apply one set of campaign tags to up to 100 destinations.':'See which posts drive visits by tagging your links for analytics.';
   $('one').hidden=$('destination').disabled=many;
@@ -1733,8 +1794,8 @@ const customPresetKey='linkloom.customPresets.v1';let customPresets=[];try{const
   $('build').textContent=many?'Build links →':'Build link →';
   if(past)showHistory();else preview();
 }
-for(const id of ['single','bulk','historyTab'])$(id).onclick=()=>{if(mode!==id)switchTo(id)};
-$('builder').oninput=preview;
+for(const id of ['single','bulk','inspectTab','historyTab'])$(id).onclick=()=>{if(mode!==id)switchTo(id)};
+$('builder').oninput=e=>{if(e.target.closest('#csvReview')){$('results').hidden=true;return}preview()};
 $('builder').onreset=()=>setTimeout(preview,0);
 $('example').onclick=()=>{
   if(mode==='bulk')$('destinations').value='https://example.com/shop\nhttps://example.com/artisans\nhttps://example.com/shop?category=walnut#collection';
@@ -1766,16 +1827,10 @@ function row(url,i){
     box.hidden=!box.hidden;qr.setAttribute('aria-expanded',String(!box.hidden));
     if(box.hidden||box.childNodes.length)return;
     try{
-      const matrix=qrPixels(url),side=(matrix.length+8)*8;
-      const canvas=node('canvas','QR code for '+parsed.hostname);canvas.width=canvas.height=side;
-      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,side,side);
-      ctx.fillStyle='#000';
-      matrix.forEach((line,y)=>line.forEach((dark,x)=>{if(dark)ctx.fillRect((x+4)*8,(y+4)*8,8,8)}));
-      const png=node('a','Download PNG');png.className='btn';png.download='linkloom-'+(i+1)+'.png';png.href=canvas.toDataURL('image/png');
-      box.append(canvas,png);
+      brandedQR(box,url,i);
     }catch{box.textContent='Unable to create this QR code. Try a shorter link (up to 2,000 characters).'}
   };
-  const edit=node('button','Edit / reuse');edit.type='button';edit.onclick=()=>{const u=new URL(url);keys.forEach(k=>{$(k).value=u.searchParams.get('utm_'+k)||'';u.searchParams.delete('utm_'+k)});$('destination').value=u.href;switchTo('single');$('destination').focus()};actions.append(duplicate,edit,qr);article.append(box);
+  const edit=action('Edit / reuse',()=>editLink(url));actions.append(duplicate,edit,qr,action("Check",()=>showInspector(url)));article.append(box);
   return article;
 }
 function showHistory(){
@@ -1822,7 +1877,7 @@ const utmTip=node('p','');utmTip.setAttribute('role','status');$('problem').befo
 			if(rows.length<2)throw Error('Add a header and at least one data row.');
 			if(rows.length>101)throw Error('Use at most 100 data rows.');
 			const headers=rows[0].map(h=>h.trim().toLowerCase());
-			if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
+			if(headers.length>30)throw Error('Use no more than 30 columns.');if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
 			const urlColumn=headers.includes('destination_url')?headers.indexOf('destination_url'):headers.indexOf('campaign_url');
 			if(urlColumn<0||keys.slice(0,3).some(k=>!headers.includes('utm_'+k)))throw Error('Include destination_url (or campaign_url), utm_source, utm_medium and utm_campaign headers.');
 			const seen=Object.fromEntries(keys.map(k=>[k,new Map()])),conflicts=new Set();
@@ -1871,7 +1926,7 @@ preview();
 			try{
 				const rows=parseImportedCSV(await file.text()); if(fileInput.files[0]!==file)return;
 				if(rows.length<2)throw Error('Add a header and at least one data row.'); if(rows.length>101)throw Error('Use at most 100 data rows.');
-				const headers=rows[0].map(h=>h.trim().toLowerCase()); if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
+				const headers=rows[0].map(h=>h.trim().toLowerCase()); if(headers.length>30)throw Error('Use no more than 30 columns.');if(new Set(headers).size!==headers.length)throw Error('CSV headers must be unique.');
 				const urlColumn=headers.includes('destination_url')?headers.indexOf('destination_url'):headers.indexOf('campaign_url'); if(urlColumn<0||keys.slice(0,3).some(k=>!headers.includes('utm_'+k)))throw Error('Include destination_url (or campaign_url), utm_source, utm_medium and utm_campaign.');
 				if(rows.slice(1).some(r=>r.length>headers.length))throw Error('A data row has too many columns.');
 				review={headers,rows:rows.slice(1).map(r=>headers.map((_,i)=>r[i]||'')),urlColumn}; renderReview(); button.textContent='Build reviewed CSV'; $('csvProblem').textContent='Review and edit rows, then build.'; panel.hidden=false;
@@ -1882,13 +1937,234 @@ preview();
 			const help=document.createElement('p');help.textContent='Edit rows before building; scroll sideways for all columns. Duplicates are flagged, not removed. Your original file is unchanged.';panel.appendChild(help);
 			const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
 			const scroll=document.createElement('div');scroll.className='csv-scroll';const table=document.createElement('table');scroll.appendChild(table);panel.appendChild(scroll);
-			const head=document.createElement('thead'), headerRow=document.createElement('tr');['Row','Duplicate',...review.headers].forEach(label=>{const th=document.createElement('th');th.scope='col';th.textContent=label;headerRow.appendChild(th)});head.appendChild(headerRow);table.appendChild(head);
+			const head=document.createElement('thead'), headerRow=document.createElement('tr');['Row','Status',...review.headers].forEach(label=>{const th=document.createElement('th');th.scope='col';th.textContent=label;headerRow.appendChild(th)});head.appendChild(headerRow);table.appendChild(head);
 			const body=document.createElement('tbody'), flags=[];table.appendChild(body);
 			review.rows.forEach((r,i)=>{const tr=document.createElement('tr'), number=document.createElement('th');number.scope='row';number.textContent=String(i+1);tr.appendChild(number);r.forEach((value,j)=>{const td=document.createElement('td'), field=document.createElement('input');field.type='text';field.value=value;field.setAttribute('aria-label','Row '+(i+1)+' '+review.headers[j]);field.addEventListener('input',()=>{r[j]=field.value;flagDuplicates()});td.appendChild(field);tr.appendChild(td)});const flag=document.createElement('td');flag.className='dup';flags.push(flag);tr.insertBefore(flag,tr.children[1]);body.appendChild(tr)});
-			function flagDuplicates(){const seen=new Map();let count=0;review.rows.forEach((r,i)=>{flags[i].textContent='';try{const tags=Object.fromEntries(keys.map(k=>[k,r[review.headers.indexOf('utm_'+k)]||'']));const url=buildURL(r[review.urlColumn]||'',tags);if(seen.has(url)){flags[i].textContent='Same as row '+seen.get(url);count++}else seen.set(url,i+1)}catch(_){}});status.textContent=count?count+' duplicate row'+(count===1?'':'s')+' flagged.':'No duplicate links found.'}
+			function flagDuplicates(){const seen=new Map();let count=0,invalid=0;review.rows.forEach((r,i)=>{flags[i].textContent='';try{const tags=Object.fromEntries(keys.map(k=>[k,r[review.headers.indexOf('utm_'+k)]||'']));const url=buildURL(r[review.urlColumn]||'',tags);if(seen.has(url)){flags[i].textContent='Same as row '+seen.get(url);count++}else seen.set(url,i+1)}catch(err){flags[i].textContent=err.message;invalid++}});status.textContent=invalid?invalid+' invalid row(s), '+count+' duplicate(s). Correct errors before building.':count?count+' duplicate row'+(count===1?'':'s')+' flagged.':'No duplicate links found.'}
 			flagDuplicates();
 		}
 	})();
+// Campaign inspection is independent of browser storage and the page.
+function inspectLink(raw) {
+  const input = raw.trim();
+  if (input.length > 8192 || !/^https?:\/\//i.test(input)) throw Error('Use a complete HTTP or HTTPS link up to 8,192 characters.');
+  let url;
+  try { url = new URL(input); } catch { throw Error('Check the destination address.'); }
+  if (url.username || url.password) throw Error('Remove embedded login details.');
+  const groups = new Map(), extra = [], base = [];
+  // Preserve unrelated query data byte for byte, including repeated keys.
+  const [address, ...fragment] = url.href.split('#');
+  const q = address.indexOf('?');
+  const root = q < 0 ? address : address.slice(0,q);
+  const suffix = fragment.length ? '#' + fragment.join('#') : '';
+  for (const piece of q < 0 ? [] : address.slice(q+1).split('&')) {
+    const entry = new URLSearchParams('&'+piece).entries().next().value;
+    if (!entry || !/^utm_/i.test(entry[0])) { base.push(piece); continue; }
+    const [key,value] = entry, k = key.toLowerCase();
+    if (!groups.has(k)) groups.set(k,[]);
+    groups.get(k).push({key,value});
+    if (!keys.includes(k.slice(4))) extra.push(piece);
+  }
+  const join = parts => root + (parts.length ? '?'+parts.join('&') : '') + suffix;
+  const fields = {}, warnings = [], missing = [], fix = new URLSearchParams();
+  let penalty = 0;
+  for (const [name,entries] of groups) {
+    if (entries.length > 1) { warnings.push(name+' repeats. Review which value to keep.'); penalty+=10; }
+    if (entries.some(e=>e.key!==name || /[A-Z\s]/.test(e.value))) {
+      warnings.push(name+' uses uppercase letters or spaces. Check your naming convention.'); penalty+=5;
+    }
+  }
+  for (const k of keys) {
+    const name='utm_'+k;
+    const entries=groups.get(name)||[];
+    const value=entries.find(e=>e.value.trim())?.value || '';
+    fields[k]=value;
+    if (!value && keys.indexOf(k)<3) { missing.push(k); penalty+=20; }
+    if (value) fix.set(name,value.trim().toLowerCase().replace(/\s+/g,'_'));
+  }
+  const fixed=join([...base,...extra,...(fix.size?[fix.toString()]:[])]);
+  return {url:url.href,clean:join(base),fields,groups,missing,warnings,fixed,score:Math.max(0,100-penalty)};
+}
+
+function editLink(raw) {
+  const item=inspectLink(raw);
+  switchTo('single');
+  const dest=new URL(item.url);
+  for(const name of [...dest.searchParams.keys()]){
+    if(/^utm_/i.test(name) && keys.includes(name.slice(4).toLowerCase())) dest.searchParams.delete(name);
+  }
+  $('destination').value=dest.href;
+  for (const key of keys) $(key).value=item.fields[key];
+  preview();
+  $(item.missing[0]||'destination').focus();
+}
+function action(label,handler){
+  const b=node('button',label);b.type='button';b.onclick=handler;return b;
+}
+function showInspector(value){
+  switchTo('inspectTab');
+  $('inspectInput').value=value;
+  runCheck();
+}
+function displayLink(parent,label,value){
+  const container=node('div','');
+  container.className='output';
+  container.append(node('strong',label),node('code',value),action('Copy '+label.toLowerCase(),()=>copy(value,container)));
+  parent.append(container);
+}
+function runCheck(){
+  const region=$('analysisPanel'), lines=$('inspectInput').value.split(/\r?\n/);
+  region.replaceChildren();
+  const items=[];
+  try{
+    for(const [i,line] of lines.entries()){
+      if(!line.trim())continue;
+      if(items.length>=5)throw Error('Compare up to five links at a time.');
+      try{items.push(inspectLink(line))}catch(e){throw Error('Line '+(i+1)+' — '+e.message)}
+    }
+    if(!items.length)throw Error('Paste a campaign URL or try the example.');
+  }catch(e){$('checkStatus').textContent=e.message;return}
+  $('checkStatus').textContent=items.length===1?'One link checked.':items.length+' links checked. Differences are highlighted.';
+  const report=node('div','');
+  if(items.length>1){
+    const wrap=node('div',''), table=node('table','');
+    wrap.className='compare';wrap.tabIndex=0;
+    const head=table.createTHead().insertRow();
+    for(const title of ['Field',...items.map((_,i)=>'Link '+(i+1))])head.append(node('th',title));
+    const tbody=table.createTBody();
+    for(const k of ['Destination',...new Set([...keys.map(k=>'utm_'+k),...items.flatMap(item=>[...item.groups.keys()])])]){
+      const tr=tbody.insertRow();
+      tr.append(node('th',k));
+      const vals=items.map(item=>k==='Destination'?item.clean:item.groups.get(k)?.map(e=>e.value||'(empty)').join(' / ')??'—');
+      if(new Set(vals).size>1)tr.className='difference';
+      for(const v of vals)tr.insertCell().textContent=v;
+    }
+    wrap.append(table);report.append(node('h2','Compare campaign tags'),wrap);
+  }
+  items.forEach((item,i)=>{
+    const card=node('article',''), label=node('div','');
+    label.className='row';
+    label.append(node('h2','Link '+(i+1)+' · '+new URL(item.url).hostname),node('strong','Health '+item.score+'/100'));
+    card.append(label,node('code',item.url));
+    const list=node('dl','');list.className='fields';
+    for(const [key,entries] of item.groups)list.append(node('dt',key),node('dd',entries.map(e=>e.value||'(empty)').join(' / ')));
+    card.append(list);
+    const notes=node('ul','');
+    for(const msg of [...item.missing.map(k=>'Missing utm_'+k),...item.warnings])notes.append(node('li',msg));
+    if(!notes.children.length)notes.append(node('li','All required tags present. No naming issues found.'));
+    card.append(notes);
+    const actions=node('div','');actions.className='actions';
+    actions.append(action('Edit in builder',()=>editLink(item.url)),action('Copy clean link',()=>copy(item.clean,card)));
+    card.append(actions);
+    const details=node('details','');details.className='guide';
+    details.append(node('summary','Preview cleaned address'),node('code',item.clean));
+    card.append(details);
+    if(item.fixed!==item.url && keys.some(k=>item.fields[k])){
+      const changes=node('details','');changes.className='guide';
+      changes.append(node('summary','Review automatic fixes'),node('p','Standardizes the five builder tags, keeps the first nonempty value, lowercases text and replaces spaces with underscores. Other tags stay unchanged. Confirm campaign names before sharing.'));
+      displayLink(changes,'Suggested link',item.fixed);
+      changes.append(action('Apply in builder',()=>editLink(item.fixed)));
+      card.append(changes);
+    }
+    report.append(card);
+  });
+  region.append(report,action('Download report',()=>downloadReport(items)));
+}
+function downloadReport(items){
+  const text=items.map((item,i)=>[
+    'Link '+(i+1)+' · '+item.score+'/100',item.url,
+    ...Array.from(item.groups,([k,v])=>k+' = '+v.map(e=>e.value).join(' / ')),
+    ...item.missing.map(k=>'Missing '+k),...item.warnings,
+    'Clean: '+item.clean,'Suggestion (review before use): '+item.fixed
+  ].join('\n')).join('\n\n')+'\n\nLinkloom · Naming checks only. No destination or traffic verification.';
+  const uri=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  const a=node('a','');a.download='linkloom-report.txt';a.href=uri;a.click();
+  setTimeout(()=>URL.revokeObjectURL(uri),30000);
+}
+const exampleURLs=['https://example.com/shop?utm_source=Instagram&utm_medium=social&utm_campaign=Winter%20Sale&utm_source=ig','https://example.com/shop?utm_source=facebook&utm_medium=social&utm_campaign=winter_sale'];
+$('inspectRun').onclick=runCheck;
+$('inspectExample').onclick=()=>showInspector(exampleURLs.join('\n'));
+$('inspectInput').oninput=()=>{$('analysisPanel').replaceChildren();$('checkStatus').textContent=''};
+$('checkCurrent').onclick=()=>{
+  try{showInspector(buildURL(raw().split(/\r?\n/).find(s=>s.trim())||'',tags()))}
+  catch{showInspector(raw().split(/\r?\n/).find(s=>s.trim())||'')}
+};
+const templateKey='linkloom.templates.v1';
+let templates=[];
+try{
+  const data=JSON.parse(read(templateKey)||'[]');
+  templates=data.filter(t=>typeof t?.name==='string'&&typeof t.url==='string'&&keys.every(k=>typeof t[k]==='string')).slice(0,20);
+}catch{}
+function persistTemplates(next){
+  if(!save(templateKey,JSON.stringify(next)))return notify('Browser storage unavailable.');
+  templates=next;renderTemplates();
+}
+function renderTemplates(){
+  $('templates').replaceChildren();
+  templates.forEach((t,i)=>{
+    const r=node('div','');r.className='actions';
+    r.append(action('Load '+t.name,()=>{
+      switchTo('single');$('destination').value=t.url;
+      keys.forEach(k=>$(k).value=t[k]);preview();$('destination').focus();
+    }),action('Delete',()=>{if(confirm('Delete '+t.name+'?'))persistTemplates(templates.filter((_,j)=>j!==i))}));
+    $('templates').append(r);
+  });
+}
+$('saveTemplate').onclick=()=>{
+  const name=$('templateName').value.trim(),url=$('destination').value.trim();
+  if(!name)return notify('Name this template first.');
+  try{buildURL(url,tags())}catch(e){return notify(e.message)}
+  if(templates.length>=20)return notify('Delete a template first. Limit 20.');
+  if(templates.some(t=>t.name.toLowerCase()===name.toLowerCase()))return notify('Choose another template name.');
+  persistTemplates([...templates,{name,url,...tags()}]);$('templateName').value='';
+};
+renderTemplates();
+
+// Keep artwork outside the code's quiet zone so it never masks modules.
+function brandedQR(box,url,i){
+  const matrix=qrPixels(url),side=(matrix.length+8)*8;
+  const canvas=node('canvas','QR code'),png=node('a','Download PNG');
+  canvas.width=side;png.className='btn';png.download='linkloom-'+(i+1)+'.png';
+  const ink=node('input',''),file=node('input',''),colorLabel=node('label','QR colour'),fileLabel=node('label','Logo below code (optional)');
+  ink.type='color';ink.value='#103f37';file.type='file';file.accept='image/png,image/jpeg,image/webp';
+  colorLabel.append(ink);fileLabel.append(file);
+  const note=node('small','');let logo=null, revision=0;
+  function paint(){
+    const rgb=ink.value.slice(1).match(/../g).map(s=>parseInt(s,16));
+    const dark=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<125;
+    note.textContent=dark?'Test the downloaded code before printing.':'Colour too light. Using black for contrast.';
+    canvas.height=side+(logo?Math.floor(side*.22):0);
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,side,canvas.height);
+    ctx.fillStyle=dark?ink.value:'#000';
+    matrix.forEach((line,y)=>line.forEach((d,x)=>{if(d)ctx.fillRect((x+4)*8,(y+4)*8,8,8)}));
+    if(logo){
+      const scale=Math.min(side*.6/logo.width,side*.18/logo.height);
+      ctx.drawImage(logo,(side-logo.width*scale)/2,side,logo.width*scale,logo.height*scale);
+    }
+    png.href=canvas.toDataURL('image/png');
+  }
+  ink.oninput=paint;
+  file.onchange=async()=>{
+    const current=++revision, f=file.files[0];logo=null;paint();
+    if(!f)return;
+    if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2097152){note.textContent='Use a PNG, JPG or WebP up to 2 MB.';return}
+    const uri=URL.createObjectURL(f);
+    try{const img=new Image();img.src=uri;await img.decode();if(current===revision){logo=img;paint()}}
+    catch{note.textContent='Choose a readable image.'}finally{URL.revokeObjectURL(uri)}
+  };
+  box.append(colorLabel,fileLabel,canvas,png,note);paint();
+}
+
+const routes={
+  '#bulk':()=>switchTo('bulk'),
+  '#check':()=>switchTo('inspectTab'),
+  '#compare':()=>showInspector(exampleURLs.join('\n')),
+  '#instagram':()=>{switchTo('single');$('source').value='instagram';$('medium').value='social';preview()},
+  '#google':()=>{switchTo('single');$('source').value='google';$('medium').value='cpc';preview()},
+  '#qr':()=>{switchTo('single');$('subtitle').textContent='Build your link, then choose QR code to add a colour and logo.'}
+};
+if(Object.hasOwn(routes,location.hash))routes[location.hash]();
+
 </script>
 </body>
 </html>
