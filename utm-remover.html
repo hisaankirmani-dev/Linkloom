@@ -6,4 +6,17 @@
 <body><a href="./"><img src="favicon.svg" alt="" width="36"> Linkloom</a>
 <main><h1>UTM parameter remover</h1><p>Remove campaign labels while keeping the page and its filters.</p><a class="btn" href="./#check">Clean a link →</a>
 <section><h2>How it works</h2><p>Paste a link into Check &amp; clean and choose Check links. Preview the cleaned address and use Copy clean link. Every query key beginning with utm_ is removed, regardless of case.</p><p>The cleaner preserves other data such as product options, anchors and ad click IDs. It cannot guarantee anonymity. Never edit signed or private links here.</p><h2>Example</h2><p>For example, /shop?size=m&amp;utm_source=email#details becomes /shop?size=m#details. A product size is still selected and the anchor remains.</p></section>
-<a href="./#learn">Explore all tools</a></main></body></html>
+<a href="./#learn">Explore all tools</a></main>
+<small style="display:block;width:min(92%,920px);margin:18px auto 28px;text-align:center">The live site uses <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to measure page visits and performance. Campaign data is processed in your browser.</small>
+<!-- Cloudflare Web Analytics: only on the published Linkloom site -->
+<script type="module">
+if (location.origin === 'https://hisaankirmani-dev.github.io' && location.pathname.startsWith('/Linkloom/')) {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', '{"token":"176d5ee798c14dd98f52dd164811b87f"}');
+  document.body.appendChild(beacon);
+}
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>

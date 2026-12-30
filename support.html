@@ -55,4 +55,17 @@ lookup.onsubmit=event=>{
   if(/^[1-9][0-9]{0,9}$/.test(id))location.assign('https://github.com/hisaankirmani-dev/Linkloom/issues/'+id);
 };
 </script>
+
+<small style="display:block;width:min(92%,920px);margin:18px auto 28px;text-align:center">The live site uses <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to measure page visits and performance. Campaign data is processed in your browser.</small>
+<!-- Cloudflare Web Analytics: only on the published Linkloom site -->
+<script type="module">
+if (location.origin === 'https://hisaankirmani-dev.github.io' && location.pathname.startsWith('/Linkloom/')) {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', '{"token":"176d5ee798c14dd98f52dd164811b87f"}');
+  document.body.appendChild(beacon);
+}
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body></html>

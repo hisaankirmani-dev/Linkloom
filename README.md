@@ -51,7 +51,7 @@ In Single link, open **Campaign templates** to save a complete destination and f
 
 ## Privacy and limits
 
-- Linkloom runs locally in your browser without external scripts or tracking. Your destination needs analytics to report visits. Hosting providers may log page requests.
+- The hosted site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) for page visits and performance. Linkloom processes form values, CSV files and QR images in your browser and does not pass them to analytics. Opening the downloaded index.html locally skips analytics. Your destination needs analytics to report visits. Hosting providers may log page requests.
 - The browser stores your theme and up to 50 unique generated URLs. Use **History → Clear history** on a shared device. A downloaded CSV or QR image stays on your device until you delete it.
 - Only use public HTTP(S) addresses. Never include personal data or access tokens. All five listed lowercase UTM fields are replaced, including blank optional fields. Other parameters and fragments are retained, but URL encoding can change. Avoid signed links.
 - Generated URLs are limited to 8,192 characters and QR codes to 2,000. Test QR images on your phone before printing. Shorter links scan more easily.

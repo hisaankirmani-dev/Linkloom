@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Create UTM campaign links, export batches to CSV and download QR codes. Private, free and offline.">
+<meta name="description" content="Create UTM campaign links, export batches to CSV and download QR codes. Free and offline-capable.">
 <title>Free UTM Builder for Campaign Links | Linkloom</title>
 <link rel="canonical" href="https://hisaankirmani-dev.github.io/Linkloom/">
 <meta property="og:type" content="website">
@@ -169,7 +169,7 @@ input[type=file]{max-width:100%}
 <a href="utm-remover.html">UTM parameter remover</a></div>
 <details><summary>How do I compare two posts?</summary><p>Use the same campaign, source and medium. Change Content from reel_a to reel_b. Paste both links into Check &amp; clean to see the differences.</p></details>
 <details><summary>Where do I see clicks?</summary><p>Open the analytics platform installed on your destination website. Linkloom builds links and checks naming. It never records visits to your destination.</p></details>
-<details><summary>What stays on my device?</summary><p>Your theme, recent links, templates and presets stay in browser storage. Clear history removes recent links. Delete templates and presets separately. Never include private data in a URL.</p></details>
+<details><summary>What stays on my device?</summary><p>Your theme, recent links, templates and presets stay in browser storage. Clear history removes recent links. Delete templates and presets separately. The hosted site measures page views and performance with Cloudflare Web Analytics. Linkloom does not send campaign fields, CSV contents or QR artwork to analytics. The downloaded HTML runs without the beacon. Never include private data in a URL.</p></details>
 </section></main>
 <footer><span>Linkloom 3.0 · Built for the browser</span><div class="actions"><a href="https://github.com/hisaankirmani-dev/Linkloom">Source code</a> · <a href="support.html">Report or track an issue</a></div></footer>
 <div role="status" id="message"></div>
@@ -2166,5 +2166,18 @@ const routes={
 if(Object.hasOwn(routes,location.hash))routes[location.hash]();
 
 </script>
+
+<small style="display:block;width:min(92%,920px);margin:18px auto 28px;text-align:center">The live site uses <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to measure page visits and performance. Campaign data is processed in your browser.</small>
+<!-- Cloudflare Web Analytics: only on the published Linkloom site -->
+<script type="module">
+if (location.origin === 'https://hisaankirmani-dev.github.io' && location.pathname.startsWith('/Linkloom/')) {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', '{"token":"176d5ee798c14dd98f52dd164811b87f"}');
+  document.body.appendChild(beacon);
+}
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>

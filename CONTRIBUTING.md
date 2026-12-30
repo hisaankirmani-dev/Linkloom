@@ -8,4 +8,4 @@ Start with an issue describing the campaign task and an example using example.co
 4. Try the single example, compare two links, edit a reviewed CSV row and scan a downloaded QR on a phone. Check dark mode and a narrow screen. Mention any checks you skipped.
 5. Open a pull request explaining what changed and how you tested it. Include before and after screenshots for visual changes.
 
-Keep existing licence notices and avoid third-party tracking. Use synthetic data in examples and screenshots.
+Keep existing licence notices and keep analytics limited to the published site. Do not add campaign data or user identifiers to analytics. Use synthetic data in examples and screenshots.

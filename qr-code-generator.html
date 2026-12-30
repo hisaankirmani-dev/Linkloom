@@ -6,4 +6,17 @@
 <body><a href="./"><img src="favicon.svg" alt="" width="36"> Linkloom</a>
 <main><h1>Campaign QR code generator</h1><p>Connect printed materials to a campaign.</p><a class="btn" href="./#qr">Build a QR link →</a>
 <section><h2>How it works</h2><p>Use a source that describes the placement, such as shop_window, and a medium like qr. Build a single campaign link and open QR code in the results.</p><p>Choose a dark colour and optionally place a logo below the code. Download the PNG. Print a sample at its final size and scan it from the expected viewing distance.</p><h2>Example</h2><p>Give a counter card and a poster different source labels. If the landing address changes, a static printed QR code still points to the original URL.</p></section>
-<a href="./#learn">Explore all tools</a></main></body></html>
+<a href="./#learn">Explore all tools</a></main>
+<small style="display:block;width:min(92%,920px);margin:18px auto 28px;text-align:center">The live site uses <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to measure page visits and performance. Campaign data is processed in your browser.</small>
+<!-- Cloudflare Web Analytics: only on the published Linkloom site -->
+<script type="module">
+if (location.origin === 'https://hisaankirmani-dev.github.io' && location.pathname.startsWith('/Linkloom/')) {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', '{"token":"176d5ee798c14dd98f52dd164811b87f"}');
+  document.body.appendChild(beacon);
+}
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>

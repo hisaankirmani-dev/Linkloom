@@ -62,3 +62,24 @@ test('QR encoder accepts example and rejects excessive sizes',()=>{
  assert(ctx.qrPixels(url).length>=21);
  assert.throws(()=>ctx.qrPixels('a'.repeat(2001)));
 });
+
+test('Only the official site loads a single Cloudflare beacon per page',()=>{
+  const root=require('node:path').join(__dirname,'..');
+  for(const file of fs.readdirSync(root).filter(name=>name.endsWith('.html'))){
+    const page=fs.readFileSync(require('node:path').join(root,file),'utf8');
+    const scripts=[...page.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].filter(m=>m[1].includes('cloudflareinsights.com'));
+    assert.equal(scripts.length,1,file);
+    const origin='https://hisaankirmani-dev.github.io';
+    for(const [site,pathname,expected] of [[origin,'/Linkloom/'+file,1],[origin,'/Linkloom/',1],[origin,'/other/',0],['null','/Linkloom/index.html',0],['https://example.org','/Linkloom/',0]]){
+      const added=[];
+      const document={createElement:()=>new Stub(),body:{appendChild:el=>added.push(el)}};
+      vm.runInNewContext(scripts[0][1],{location:{origin:site,pathname},document});
+      assert.equal(added.length,expected,file);
+      if(expected){
+        assert.equal(added[0].src,'https://static.cloudflareinsights.com/beacon.min.js');
+        assert.equal(added[0].type,'module');
+        assert.match(JSON.parse(added[0]['data-cf-beacon']).token,/^[a-f0-9]{32}$/);
+      }
+    }
+  }
+});
