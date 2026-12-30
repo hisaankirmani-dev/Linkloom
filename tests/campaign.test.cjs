@@ -68,6 +68,10 @@ test('Only the official site loads a single Cloudflare beacon per page',()=>{
   for(const file of fs.readdirSync(root).filter(name=>name.endsWith('.html'))){
     const page=fs.readFileSync(require('node:path').join(root,file),'utf8');
     const scripts=[...page.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].filter(m=>m[1].includes('cloudflareinsights.com'));
+    if(page.trim()==='google-site-verification: '+file){
+      assert.equal(scripts.length,0,file);
+      continue;
+    }
     assert.equal(scripts.length,1,file);
     const origin='https://hisaankirmani-dev.github.io';
     for(const [site,pathname,expected] of [[origin,'/Linkloom/'+file,1],[origin,'/Linkloom/',1],[origin,'/other/',0],['null','/Linkloom/index.html',0],['https://example.org','/Linkloom/',0]]){
