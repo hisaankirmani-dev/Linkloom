@@ -161,6 +161,7 @@ input[type=file]{max-width:100%}
 <section class="panel" hidden id="archive"><div class="row"><h2>Recent links</h2><div class="actions"><button id="exportPast">Export CSV</button><button id="wipe">Clear history</button></div></div><small id="storage"></small><label>Search history<input id="historySearch" type="search" placeholder="Campaign or source" autocomplete="off"></label><small id="historySearchStatus" role="status"></small><div id="past"></div></section>
 <section class="panel stack" id="learn">
 <h2>Tools &amp; guides</h2>
+<p>Can you spot the campaign name that changed? <a href="./index.html#feedback" target="_blank" rel="noopener">Try the comparison in a new tab</a> and <a href="https://github.com/hisaankirmani-dev/Linkloom/issues/1" target="_blank" rel="noopener noreferrer">share feedback on GitHub</a>.</p>
 <div class="actions"><a href="bulk-utm-builder.html">Bulk UTM builder</a>
 <a href="instagram-utm.html">Instagram UTM generator</a>
 <a href="google-ads-utm.html">Google Ads UTM builder</a>
@@ -2155,7 +2156,25 @@ function brandedQR(box,url,i){
   box.append(colorLabel,fileLabel,canvas,png,note);paint();
 }
 
+// Fixed examples only. Never import destinations or campaign data from a URL.
+function openGuideExample(paths, tags) {
+  const many = paths.length > 1;
+  switchTo(many ? 'bulk' : 'single');
+  $(many ? 'destinations' : 'destination').value =
+    paths.map(path => 'https://example.com/' + path).join('\n');
+  keys.forEach((key, i) => $(key).value = tags[i] || '');
+  $('subtitle').textContent = 'Editable example. Replace the sample address and check your tags before sharing.';
+  preview();
+}
 const routes={
+  '#demo-newsletter': () => openGuideExample(['bowls','tables','trays'], ['newsletter','email','winter_sale']),
+  '#demo-bio': () => openGuideExample(['shop'], ['instagram','social','walnut_launch','bio']),
+  '#demo-story': () => openGuideExample(['shop'], ['instagram','social','walnut_launch','story_01']),
+  '#demo-search': () => openGuideExample(['tables'], ['google','cpc','walnut_search','detail_photo','carved_table']),
+  '#demo-print': () => openGuideExample(['shop'], ['shop_window','qr','winter_sale','poster']),
+  '#demo-clean': () => showInspector('https://example.com/shop?size=m&utm_source=email#details'),
+  '#feedback': () => showInspector(['winter_sale','wintersale'].map(name =>
+    'https://example.com/?utm_source=instagram&utm_medium=social&utm_campaign='+name).join('\n')),
   '#bulk':()=>switchTo('bulk'),
   '#check':()=>switchTo('inspectTab'),
   '#compare':()=>showInspector(exampleURLs.join('\n')),

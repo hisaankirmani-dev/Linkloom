@@ -87,3 +87,32 @@ test('Only the official site loads a single Cloudflare beacon per page',()=>{
     }
   }
 });
+
+test('every guide demo opens a working example and links to two other guides',()=>{
+  const root=require('node:path').join(__dirname,'..');
+  const guides=fs.readdirSync(root).filter(f=>f.includes('-') && f.endsWith('.html'));
+  assert.equal(guides.length,6);
+  for(const file of guides){
+    const page=fs.readFileSync(require('node:path').join(root,file),'utf8');
+    const related=guides.filter(other=>other!==file && page.includes('href="'+other+'"'));
+    assert.equal(related.length,2,file);
+    const demos=[...page.matchAll(/href="\.\/(#demo-[a-z]+|#feedback)"/g)];
+    assert.ok(demos.length,file);
+    for(const [,hash] of demos){
+      const dom=Object.fromEntries([...html.matchAll(/ id="(.*?)"/g)].map(m=>[m[1],new Stub()]));
+      const fresh={...ctx,location:{hash},document:{...ctx.document,getElementById:id=>dom[id]}};
+      vm.runInNewContext(source,fresh);
+      if(!dom.inspector.hidden){
+        assert.match(dom.inspectInput.value,/example\.com/);
+        if(hash==='#feedback')assert.match(dom.checkStatus.textContent,/2 links/);
+        else assert.equal(dom.inspectInput.value,'https://example.com/shop?size=m&utm_source=email#details');
+      }else{
+        assert.ok(dom.campaign.value && dom.medium.value && dom.source.value);
+        const expected={'#demo-bio':'bio','#demo-story':'story_01','#demo-print':'poster','#demo-newsletter':'','#demo-search':'detail_photo'};
+        assert.equal(dom.content.value,expected[hash]);
+        dom.builder.requestSubmit();
+        assert.equal(dom.items.children.length,hash==='#demo-newsletter'?3:1);
+      }
+    }
+  }
+});
